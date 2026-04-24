@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Marker Auto Move + User Marker</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <style>
+        #map { height: 400px; }
+    </style>
+</head>
+<body>
+
+<h2>Percobaan 011</h2>
+
+<input type="text" id="lat" placeholder="Latitude"><br><br>
+<input type="text" id="lng" placeholder="Longitude"><br><br>
+
+<p><b>User Marker:</b> Klik di map untuk menaruh marker</p>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+let map = L.map('map').setView([1, 104], 4);
+
+// load map
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap contributors &copy; CartoDB'
+}).addTo(map);
+
+// marker dari admin (auto move)
+let adminMarker = L.marker([1, 104]).addTo(map)
+    .bindPopup("Admin Marker");
+
+// marker dari user (klik)
+let userMarker = null;
+
+// update marker admin tiap 1 detik
+function updateMarker() {
+    let lat = parseFloat(document.getElementById("lat").value);
+    let lng = parseFloat(document.getElementById("lng").value);
+
+    if (isNaN(lat) || isNaN(lng)) return;
+
+    adminMarker.setLatLng([lat, lng]);
+}
+
+setInterval(updateMarker, 1000);
+
+// event klik map untuk user marker
+map.on('click', function(e) {
+    let lat = e.latlng.lat;
+    let lng = e.latlng.lng;
+
+    if (userMarker) {
+        userMarker.setLatLng([lat, lng]);
+    } else {
+        userMarker = L.marker([lat, lng], {color: 'red'})
+            .addTo(map)
+            .bindPopup("User Marker")
+            .openPopup();
+    }
+});
+</script>
+
+</body>
+</html>
